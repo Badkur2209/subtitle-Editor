@@ -69,3 +69,37 @@ export async function createUser(req, res) {
     res.status(400).json({ error: error.message });
   }
 }
+
+export async function updateUserStatus(req, res) {
+  try {
+    const { id } = req.params; // Get user ID from URL parameters
+    const { status } = req.body; // Get status from request body
+
+    // Validate the status value
+    if (!status || !["active", "inactive"].includes(status)) {
+      return res.status(400).json({
+        error: "Invalid status. Must be 'active' or 'inactive'",
+      });
+    }
+
+    // Find the user by ID
+    const user = await User.findByPk(id);
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    // Update the user status
+    await user.update({ status });
+
+    // Transform and return the updated user
+    const transformedUser = transformUserForFrontend(user);
+
+    res.status(200).json({
+      message: "User status updated successfully",
+      user: transformedUser,
+    });
+  } catch (error) {
+    console.error("Error updating user status:", error);
+    res.status(500).json({ error: error.message });
+  }
+}

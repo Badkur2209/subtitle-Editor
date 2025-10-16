@@ -61,6 +61,12 @@ const ActivityData = sequelize.define(
 
     assigned_to: DataTypes.TEXT,
     // status: DataTypes.TEXT,
+    assigned_to_en: DataTypes.TEXT,
+    assigned_to_hi: DataTypes.TEXT,
+    assigned_to_mr: DataTypes.TEXT,
+    assigned_to_gu: DataTypes.TEXT,
+    assigned_to_bn: DataTypes.TEXT,
+    assigned_to_te: DataTypes.TEXT,
 
     act_gu: DataTypes.TEXT,
     act_bn: DataTypes.TEXT,

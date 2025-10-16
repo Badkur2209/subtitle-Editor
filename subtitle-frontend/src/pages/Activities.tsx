@@ -460,9 +460,13 @@ export default function TextBased() {
                     <h3 className="text-lg font-semibold mb-2">
                       Original ({getPlainLangName(sourceLangKey)})
                     </h3>
+                    <label className="block mb-1 font-medium">
+                      Activity Name
+                    </label>
                     <div className="mb-4 font-semibold text-gray-700 p-2 bg-gray-50 rounded">
                       {getActivityName(selected, sourceLangKey)}
                     </div>
+
                     <textarea
                       className="w-full h-80 p-2 border rounded bg-gray-100"
                       readOnly

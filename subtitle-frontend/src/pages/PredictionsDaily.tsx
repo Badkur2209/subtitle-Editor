@@ -113,7 +113,7 @@ export default function PredictionsDaily() {
           user.username.trim().toLowerCase()
       );
 
-      setActivities(filteredData); // or setPredictions(filteredData)
+      setActivities(filteredData); //
       setLoaded(true);
     } catch (err) {
       console.error("❌ Error loading activities:", err);

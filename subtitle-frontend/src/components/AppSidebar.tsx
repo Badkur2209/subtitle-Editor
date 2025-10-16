@@ -112,11 +112,17 @@ const navigationItems: NavigationItem[] = [
   { title: "Task Status", url: "/TaskStatus", icon: FileText },
   { title: "Update User Status", url: "/UpdateUserStatus", icon: FileText },
   { title: "Task Assignment", url: "/assign-task", icon: UserPlus },
+  {
+    title: "Correction Assignment",
+    url: "/CorrectionAssignment",
+    icon: FileText,
+  },
   { title: "Stats Youtube", url: "/stats-youtube", icon: BarChart3 },
   { title: "Approve", url: "/Approver", icon: FileText },
   { title: "User-info", url: "/user-info", icon: User },
   { title: "VTT files stats", url: "/vtt-files-stats", icon: FileText },
   { title: "Activity Parameters", url: "./ActivityParameters", icon: FileText },
+
   // { title: "subtitle editor", url: "./SubtitleEditor", icon: FileText },
 ];
 

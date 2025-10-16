@@ -8,7 +8,7 @@
 // }
 
 import React, { useState, ChangeEvent, FormEvent } from "react";
-
+import { API_BASE_URL } from "../utils/config.ts";
 interface TicketFormData {
   issueTitle: string;
   description: string;
@@ -110,16 +110,146 @@ export default function HelpSupport() {
       </div>
     );
   }
-
+  const API_BASE_URL = "http://localhost:8080";
+  const navigationSections = [
+    {
+      title: "Correction Module",
+      color: "blue",
+      links: [
+        { name: "Correction Activities", url: "/CorrectionActivities" },
+        { name: "Daily Corrections", url: "/CorrectionPredictionDaily" },
+        { name: "10-Day Corrections", url: "/CorrectionPrediction10Days" },
+      ],
+    },
+    {
+      title: "Predictions Module",
+      color: "green",
+      links: [
+        { name: "Daily Predictions", url: "/PredictionsDaily" },
+        { name: "10-Day Predictions", url: "/Predictions10Days" },
+      ],
+    },
+    {
+      title: "Activities Module",
+      color: "purple",
+      links: [{ name: "General Activities", url: "/Activities" }],
+    },
+  ];
   return (
     <div className="p-6 max-w-3xl mx-auto bg-white rounded-lg shadow">
+      {/* <div>
+        <a
+          href={`${API_BASE_URL}/CorrectionActivities`}
+          target="_blank"
+          className="m-5 bg-blue border-black"
+        >
+          Go to Correction Activities
+        </a>
+      </div> */}
+      <div className="p-6 bg-gray-50 min-h-screen">
+        {/* Main Dashboard */}
+        <div className="text-center mb-8">
+          <h1 className="text-2xl font-bold mb-4">Application Dashboard</h1>
+        </div>
+
+        {/* Correction Section */}
+        <div className="mb-8">
+          <h2 className="text-xl font-semibold mb-4 text-blue-600">
+            Correction Module
+          </h2>
+          <div className="flex flex-wrap gap-4">
+            <a
+              href={`${API_BASE_URL}/CorrectionActivities`}
+              target="_blank"
+              className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+            >
+              Correction Activities →
+            </a>
+            <a
+              href={`${API_BASE_URL}/CorrectionPredictionDaily`}
+              target="_blank"
+              className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+            >
+              Daily Corrections →
+            </a>
+            <a
+              href={`${API_BASE_URL}/CorrectionPrediction10Days`}
+              target="_blank"
+              className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+            >
+              10-Day Corrections →
+            </a>
+          </div>
+        </div>
+
+        {/* Predictions Section */}
+        <div className="mb-8">
+          <h2 className="text-xl font-semibold mb-4 text-green-600">
+            Predictions Module
+          </h2>
+          <div className="flex flex-wrap gap-4">
+            <a
+              href={`${API_BASE_URL}/PredictionsDaily`}
+              target="_blank"
+              className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 transition-colors"
+            >
+              Daily Predictions →
+            </a>
+            <a
+              href={`${API_BASE_URL}/Predictions10Days`}
+              target="_blank"
+              className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 transition-colors"
+            >
+              10-Day Predictions →
+            </a>
+          </div>
+        </div>
+
+        {/* Activities Section */}
+        <div className="mb-8">
+          <h2 className="text-xl font-semibold mb-4 text-purple-600">
+            General Activities
+          </h2>
+          <div className="flex flex-wrap gap-4">
+            <a
+              href={`${API_BASE_URL}/Activities`}
+              target="_blank"
+              className="px-4 py-2 bg-purple-500 text-white rounded hover:bg-purple-600 transition-colors"
+            >
+              View Activities →
+            </a>
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6">
+        {navigationSections.map((section, index) => (
+          <div key={index} className="bg-white rounded-lg shadow-lg p-6">
+            <h3
+              className={`text-lg font-semibold mb-4 text-${section.color}-600`}
+            >
+              {section.title}
+            </h3>
+            <div className="space-y-3">
+              {section.links.map((link, linkIndex) => (
+                <a
+                  key={linkIndex}
+                  href={`${API_BASE_URL}${link.url}`}
+                  target="_blank"
+                  className={`block w-full px-4 py-2 bg-${section.color}-500 text-white rounded hover:bg-${section.color}-600 transition-colors text-center`}
+                >
+                  {link.name} →
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
       <h1 className="text-2xl font-semibold text-gray-900 mb-4">
         Help & Support
       </h1>
       <p className="text-gray-600 mb-6">
         Get help and support for using the subtitle editor.
       </p>
-
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <form onSubmit={handleSubmit} className="lg:col-span-2 space-y-4">
           <div>

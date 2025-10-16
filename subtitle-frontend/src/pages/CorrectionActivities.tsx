@@ -36,6 +36,9 @@ const getStatusColor = (status?: string) => {
       return "bg-orange-500";
     case "corrected":
       return "bg-blue-500";
+    // added
+    case "inreview_correction":
+      return "bg-pink-500";
     case "pending":
     default:
       return "bg-red-500";
@@ -144,7 +147,8 @@ export default function TextBased() {
       translated: translatedText,
       targetLang: langConfig?.langId,
       activityName: activityNameText,
-      status: "corrected",
+      status: "inreview_correction",
+      // status: "corrected",
       mksabb: mksabbChoice,
     };
 
@@ -449,16 +453,8 @@ export default function TextBased() {
       )} */}
       {loaded && selected && (
         <div className="mt-4">
-          <button
-            onClick={handleSave}
-            className="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700"
-            type="button"
-          >
-            Save Translation
-          </button>
-
           {/* MKSABB Radio */}
-          <div className="mt-4">
+          <div className="mt-4 mb-10">
             <span className="font-medium mr-4">MKSABB:</span>
             <label className="inline-flex items-center mr-6">
               <input
@@ -483,6 +479,13 @@ export default function TextBased() {
               <span className="ml-2">Different</span>
             </label>
           </div>
+          <button
+            onClick={handleSave}
+            className="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700"
+            type="button"
+          >
+            Save Translation
+          </button>
         </div>
       )}
     </div>

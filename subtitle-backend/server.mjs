@@ -16,7 +16,9 @@ import translate from "./routes/translate.js";
 import approverRoutes from "./routes/approverRoutes.js";
 import correctionRoute from "./routes/correctionRoute.js";
 import activityParameters from "./routes/activityParameters.js";
+import correctionActivitiesRoutes from "./routes/correctionAssignmentRoute.js";
 // import subtitleRoutes from "./routes/subtitleRoutes.js";
+import { STATUS, TRANSITIONS } from "./routes/activityStatus.js";
 
 const app = express();
 // const correctionRoute = require("./routes/correctionRoute.js");
@@ -33,6 +35,7 @@ const app = express();
     app.use(express.urlencoded({ limit: "50mb", extended: true }));
     app.use("/api", vttRoutes);
     app.use("/api", activityParameters);
+    // app.use("/api", activityStatus);
     app.use((req, res, next) => {
       console.log(`➡️ ${req.method} ${req.originalUrl}`);
       next();
@@ -44,6 +47,7 @@ const app = express();
     // app.use("/api/subtitles", subtitleRoutes);
     app.use("/api/predictions", prediction10DaysRoutes);
     app.use("/api/predictions", predictionDailyRoutes);
+    app.use("/api", correctionActivitiesRoutes);
     app.use("/api/textbased", textbasedRoutes);
     app.use("/api/correction", correctionRoute);
     app.use("/api", assignActivitiesRoute);

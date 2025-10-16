@@ -38,6 +38,7 @@ import CorrectionPrediction10Days from "./pages/CorrectionPrediction10Days";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ActivityParameters from "./pages/ActivityParameters";
+import CorrectionAssignment from "./pages/correctionAssignment";
 
 const queryClient = new QueryClient();
 
@@ -73,6 +74,10 @@ const App = () => {
           <BrowserRouter>
             <Routes>
               {/* Public route */}
+              <Route
+                path="/CorrectionAssignment"
+                element={<CorrectionAssignment />}
+              />
               <Route path="/login" element={<LoginRoute />} />
               {/* All routes inside are protected and use the AppLayout */}
               <Route element={<AppLayout />}>
@@ -110,7 +115,13 @@ const App = () => {
                 </Route>
 
                 {/* Routes for Editor */}
-                <Route element={<ProtectedRoute allowedRoles={["editor"]} />}>
+                {/* upated the translator permission */}
+
+                <Route
+                  element={
+                    <ProtectedRoute allowedRoles={["editor", "translator"]} />
+                  }
+                >
                   <Route
                     path="/CorrectionActivities"
                     element={<CorrectionActivities />}
@@ -119,6 +130,7 @@ const App = () => {
                     path="/ActivityParameters"
                     element={<ActivityParameters />}
                   />
+
                   <Route
                     path="/CorrectionPredictionDaily"
                     element={<CorrectionPredictionDaily />}

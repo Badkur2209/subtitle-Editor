@@ -73,6 +73,7 @@ const categories: { label: string; value: Category }[] = [
   { label: "Prediction 10 Days", value: "prediction10Days" },
   { label: "Translate", value: "translate" },
 ];
+// inside Approver component
 
 const formatDate = (dateString: string) => {
   if (!dateString) return "";
@@ -111,7 +112,9 @@ const Approver: React.FC = () => {
   const [error, setError] = useState<string>("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
-
+  const [activityQueue, setActivityQueue] = useState<
+    "correction" | "translate"
+  >("correction");
   // Filter items based on date range and language status
   const filteredItems = useMemo(() => {
     if (!items.length) return [];
@@ -136,7 +139,45 @@ const Approver: React.FC = () => {
       return true;
     });
   }, [items, selectedLanguage, fromDate, toDate]);
+  // const filteredItems = useMemo(() => {
+  //   if (!items.length) return [];
 
+  //   return items.filter((item) => {
+  //     const statusKey = `status_${selectedLanguage}`;
+
+  //     if (selectedCategory === "activity") {
+  //       const targetInReview =
+  //         activityQueue === "translate"
+  //           ? "inreview_translate"
+  //           : "inreview_correction";
+  //       if (item[statusKey] !== targetInReview) return false;
+  //     } else {
+  //       // existing logic for predictions etc.
+  //       if (item[statusKey] !== "inreview") return false;
+  //     }
+
+  //     // Date filtering (same as your code)
+  //     if (fromDate || toDate) {
+  //       const from = parseDate(fromDate);
+  //       const to = parseDate(toDate);
+  //       const itemFrom = parseDMYDate(item.fromdate || "");
+  //       const itemTo = parseDMYDate(item.todate || "");
+
+  //       if ((fromDate && !itemTo) || (toDate && !itemFrom)) return false;
+  //       if (fromDate && itemTo && itemTo < from) return false;
+  //       if (toDate && itemFrom && itemFrom > to) return false;
+  //     }
+
+  //     return true;
+  //   });
+  // }, [
+  //   items,
+  //   selectedLanguage,
+  //   selectedCategory,
+  //   activityQueue,
+  //   fromDate,
+  //   toDate,
+  // ]);
   // Fetch items for selected category
   // const fetchItems = async (category: Category) => {
   //   setLoading(true);
@@ -161,6 +202,49 @@ const Approver: React.FC = () => {
   //     setLoading(false);
   //   }
   // };
+  //original
+  // const fetchItems = async (category: Category) => {
+  //   setLoading(true);
+  //   setError("");
+  //   try {
+  //     let url = "";
+  //     switch (category) {
+  //       case "prediction10Days":
+  //         url = `${API_BASE_URL}/approver/prediction10days`;
+  //         break;
+  //       case "predictionDaily":
+  //         url = `${API_BASE_URL}/approver/predictiondaily`;
+  //         break;
+  //       case "activity":
+  //         url = `${API_BASE_URL}/approver/activity`;
+  //         const res = await fetch(url, {
+  //           method: "POST",
+  //           headers: { "Content-Type": "application/json" },
+  //           body: JSON.stringify({ language: selectedLanguage }),
+  //         });
+
+  //         if (!res.ok) throw new Error("Failed to fetch");
+  //         setItems([]);
+  //         const data = await res.json();
+  //         setItems(data);
+  //         return; // <-- important to stop execution
+  //       // break;
+  //       default:
+  //         url = `${API_BASE_URL}/approver/others`;
+  //     }
+
+  //     const res = await fetch(url);
+  //     if (!res.ok) throw new Error("Failed to fetch");
+  //     setItems([]);
+  //     const data = await res.json();
+  //     setItems(data);
+  //   } catch (e) {
+  //     setError("Failed to fetch items");
+  //     console.error(e);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
   const fetchItems = async (category: Category) => {
     setLoading(true);
     setError("");
@@ -173,27 +257,27 @@ const Approver: React.FC = () => {
         case "predictionDaily":
           url = `${API_BASE_URL}/approver/predictiondaily`;
           break;
-        case "activity":
+        case "activity": {
           url = `${API_BASE_URL}/approver/activity`;
           const res = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ language: selectedLanguage }),
+            body: JSON.stringify({
+              language: selectedLanguage,
+              queue: activityQueue,
+            }),
           });
-
           if (!res.ok) throw new Error("Failed to fetch");
-          setItems([]);
           const data = await res.json();
-          setItems(data);
-          return; // <-- important to stop execution
-        // break;
+          setItems(data.items || data); // backward compatible
+          return;
+        }
         default:
           url = `${API_BASE_URL}/approver/others`;
       }
 
       const res = await fetch(url);
       if (!res.ok) throw new Error("Failed to fetch");
-      setItems([]);
       const data = await res.json();
       setItems(data);
     } catch (e) {
@@ -203,39 +287,52 @@ const Approver: React.FC = () => {
       setLoading(false);
     }
   };
+
   useEffect(() => {
     fetchItems(selectedCategory);
-  }, [selectedCategory]);
+  }, [selectedCategory, selectedLanguage, activityQueue]);
+  // useEffect(() => {
+  //   fetchItems(selectedCategory);
+  // }, [selectedCategory]);
 
-  // Handle approve or reassign action
-  // const handleAction = async (id: number, action: "approved" | "assigned") => {
+  //add rejected in place of assigned
+  // const handleAction = async (id: number, action: "approved" | "rejected") => {
   //   setLoading(true);
   //   setError("");
   //   try {
   //     const statusColumn = `status_${selectedLanguage}`;
-  //     const res = await fetch(
-  //       `${API_BASE_URL}/approver/prediction10days/status`,
-  //       {
-  //         method: "POST",
-  //         headers: { "Content-Type": "application/json" },
-  //         body: JSON.stringify({
-  //           id,
-  //           status: action,
-  //           statusColumn,
-  //           language: selectedLanguage,
-  //         }),
-  //       }
-  //     );
+  //     let url = "";
+  //     switch (selectedCategory) {
+  //       case "prediction10Days":
+  //         url = `${API_BASE_URL}/approver/prediction10days/status`;
+  //         break;
+  //       case "predictionDaily":
+  //         url = `${API_BASE_URL}/approver/predictiondaily/status`;
+  //         break;
+  //       case "activity":
+  //         url = `${API_BASE_URL}/approver/activity/status`;
+  //         break;
+  //       default:
+  //         throw new Error("Unsupported category");
+  //     }
+
+  //     const res = await fetch(url, {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({
+  //         id,
+  //         status: action,
+  //         language: selectedLanguage,
+  //       }),
+  //     });
   //     if (!res.ok) throw new Error("Failed to update status");
 
-  //     // Update local state
-  //     setItems((prevItems) =>
-  //       prevItems.map((item) =>
+  //     // Update state
+  //     setItems((prev) =>
+  //       prev.map((item) =>
   //         item.id === id ? { ...item, [statusColumn]: action } : item
   //       )
   //     );
-
-  //     // Clear selected item if it was just processed
   //     if (selectedItem?.id === id) {
   //       setSelectedItem(null);
   //     }
@@ -246,7 +343,7 @@ const Approver: React.FC = () => {
   //     setLoading(false);
   //   }
   // };
-  const handleAction = async (id: number, action: "approved" | "assigned") => {
+  const handleAction = async (id: number, action: "approved" | "rejected") => {
     setLoading(true);
     setError("");
     try {
@@ -271,21 +368,22 @@ const Approver: React.FC = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           id,
-          status: action,
+          status: action, // approved | rejected
           language: selectedLanguage,
         }),
       });
       if (!res.ok) throw new Error("Failed to update status");
+      const result = await res.json();
 
-      // Update state
+      const nextStatus = result.to || action; // prefer server's computed next status
+
       setItems((prev) =>
         prev.map((item) =>
-          item.id === id ? { ...item, [statusColumn]: action } : item
+          item.id === id ? { ...item, [statusColumn]: nextStatus } : item
         )
       );
-      if (selectedItem?.id === id) {
-        setSelectedItem(null);
-      }
+
+      if (selectedItem?.id === id) setSelectedItem(null);
     } catch (e) {
       setError("Failed to update status");
       console.error(e);
@@ -448,7 +546,8 @@ const Approver: React.FC = () => {
                       Approve
                     </button>
                     <button
-                      onClick={() => handleAction(selectedItem.id, "assigned")}
+                      // onClick={() => handleAction(selectedItem.id, "assigned")}
+                      onClick={() => handleAction(selectedItem.id, "rejected")}
                       disabled={loading}
                       className="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 disabled:bg-gray-400"
                     >
@@ -472,35 +571,6 @@ const Approver: React.FC = () => {
                   <div>Translation ({selectedLanguage.toUpperCase()})</div>
                 </div>
 
-                {/* {getNonEmptyTranslations(selectedItem, selectedLanguage).map(
-                  (colKey, idx) => {
-                    const sourceLanguage = getSourceLanguage(selectedItem);
-                    const sourceColumns =
-                      LANGUAGE_COLUMNS_MAP[sourceLanguage] || [];
-                    const sourceColKey = sourceColumns[idx];
-
-                    return (
-                      <div key={colKey} className="grid grid-cols-2 gap-4">
-                        <div className="p-3 bg-gray-50 rounded">
-                          <div className="text-sm text-gray-500 mb-1">
-                            Column {idx + 1}
-                          </div>
-                          <div>
-                            {selectedItem[sourceColKey] || "No source content"}
-                          </div>
-                        </div>
-                        <div className="p-3 bg-blue-50 rounded">
-                          <div className="text-sm text-gray-500 mb-1">
-                            Column {idx + 1} (Review)
-                          </div>
-                          <div className="whitespace-pre-wrap">
-                            {selectedItem[colKey] || "No translation"}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  }
-                )} */}
                 {selectedCategory === "activity" ? (
                   <div className="grid grid-cols-2 gap-4">
                     <div className="p-3 bg-gray-50 rounded">

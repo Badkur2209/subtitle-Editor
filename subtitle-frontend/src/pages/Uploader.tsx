@@ -469,6 +469,13 @@ const VideoForm: React.FC = () => {
           ))}
         </select>
       </div>
+      <div>
+        <label htmlFor="excelUpload" className="block font-medium mb-1">
+          Upload Video VTT files
+          <span className="text-red-600">*</span>
+        </label>
+        <input type="file" id="fileInput" name="files" multiple />
+      </div>
 
       <div>
         <label htmlFor="excelUpload" className="block font-medium mb-1">

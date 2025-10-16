@@ -206,24 +206,94 @@ router.get("/predictions", async (req, res) => {
   }
 });
 // Assign prediction tasks to a user
+// router.post("/assignPredictions", async (req, res) => {
+//   try {
+//     const { userId, taskCount, targetLanguage } = req.body;
+
+//     const sanitizedTargetLang = (targetLanguage || "").toString().trim();
+
+//     if (!userId || !taskCount || !sanitizedTargetLang) {
+//       return res
+//         .status(400)
+//         .json({ error: "Missing userId or taskCount or targetlang" });
+//     }
+//     // ✅ Validate language codes
+//     const validLanguages = ["en", "hi", "gu", "mr", "te", "bn"];
+//     if (!validLanguages.includes(sanitizedTargetLang)) {
+//       return res.status(400).json({
+//         error: `Invalid targetLanguage. Allowed: ${validLanguages.join(", ")}`,
+//       });
+//     }
+//     // Fetch the user's username from the User table
+//     const user = await import("../models/User.js").then((m) =>
+//       m.default.findByPk(userId)
+//     );
+//     if (!user) {
+//       return res.status(404).json({ error: "User not found" });
+//     }
+
+//     const username = user.username;
+//     const statusField = `status_${sanitizedTargetLang}`;
+
+//     // Fetch unassigned prediction rows
+//     const predictions = await PredictionDaily.findAll({
+//       [statusField]: {
+//         [Op.or]: [null, "pending"],
+//       },
+//       limit: parseInt(taskCount, 10),
+//     });
+
+//     if (predictions.length === 0) {
+//       return res
+//         .status(400)
+//         .json({ error: "No unassigned prediction rows available" });
+//     }
+
+//     // Update the rows with the assigned username
+//     await Promise.all(
+//       predictions.map((prediction) =>
+//         prediction.update({
+//           assigned_to: username,
+//           status: "working",
+//           [statusField]: "assigned",
+//         })
+//       )
+//     );
+
+//     res.status(200).json({
+//       message: `✅ Assigned ${predictions.length} predictions to ${username} with ${statusField} = "assigned".`,
+//     });
+//   } catch (error) {
+//     console.error("❌ Error assigning predictions:", error);
+//     res.status(500).json({ error: error.message });
+//   }
+// });
 router.post("/assignPredictions", async (req, res) => {
   try {
-    const { userId, taskCount, targetLanguage } = req.body;
+    // Destructure input data from the request body
+    const { userId, taskCount, targetLanguage, fromDate, toDate } = req.body;
 
+    // Sanitize targetLanguage (strip leading/trailing spaces)
     const sanitizedTargetLang = (targetLanguage || "").toString().trim();
 
-    if (!userId || !taskCount || !sanitizedTargetLang) {
+    // Validate required fields
+    if (!userId || !taskCount || !sanitizedTargetLang || !fromDate || !toDate) {
       return res
         .status(400)
-        .json({ error: "Missing userId or taskCount or targetlang" });
+        .json({
+          error:
+            "Missing userId, taskCount, targetLanguage, fromDate, or toDate",
+        });
     }
-    // ✅ Validate language codes
+
+    // Validate language codes
     const validLanguages = ["en", "hi", "gu", "mr", "te", "bn"];
     if (!validLanguages.includes(sanitizedTargetLang)) {
       return res.status(400).json({
         error: `Invalid targetLanguage. Allowed: ${validLanguages.join(", ")}`,
       });
     }
+
     // Fetch the user's username from the User table
     const user = await import("../models/User.js").then((m) =>
       m.default.findByPk(userId)
@@ -235,21 +305,30 @@ router.post("/assignPredictions", async (req, res) => {
     const username = user.username;
     const statusField = `status_${sanitizedTargetLang}`;
 
-    // Fetch unassigned prediction rows
-    const predictions = await PredictionDaily.findAll({
-      [statusField]: {
-        [Op.or]: [null, "pending"],
+    // Define the date range condition for fetching unassigned predictions
+    const findConditions = {
+      assigned_to: null, // Only unassigned predictions
+      Date: {
+        [Op.between]: [fromDate, toDate], // Only within the specified date range
       },
+    };
+
+    // Fetch unassigned prediction rows within the specified date range
+    const predictions = await PredictionDaily.findAll({
+      where: findConditions,
       limit: parseInt(taskCount, 10),
+      order: [["Date", "ASC"]], // Optional: assign older predictions first
     });
 
+    // Handle the case where no unassigned predictions were found
     if (predictions.length === 0) {
-      return res
-        .status(400)
-        .json({ error: "No unassigned prediction rows available" });
+      return res.status(404).json({
+        error:
+          "No unassigned prediction rows available in the specified date range",
+      });
     }
 
-    // Update the rows with the assigned username
+    // Update each prediction to mark it as assigned
     await Promise.all(
       predictions.map((prediction) =>
         prediction.update({
@@ -260,6 +339,7 @@ router.post("/assignPredictions", async (req, res) => {
       )
     );
 
+    // Respond back with success message
     res.status(200).json({
       message: `✅ Assigned ${predictions.length} predictions to ${username} with ${statusField} = "assigned".`,
     });
