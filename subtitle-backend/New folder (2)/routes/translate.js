@@ -43,7 +43,7 @@ router.post("/translate", async (req, res) => {
   }
 });
 // GET /api/vtt/:videoId
-app.get("/vtt/:videoId", async (req, res) => {
+router.get("/vtt/:videoId", async (req, res) => {
   try {
     const { videoId } = req.params;
 
@@ -60,9 +60,7 @@ app.get("/vtt/:videoId", async (req, res) => {
 
     // Check if file exists
     if (!fs.existsSync(vttPath)) {
-      return res
-        .status(404)
-        .json({ error: `qwertyVTT file not found ${videoId}` });
+      return res.status(404).json({ error: "VTT file not found" });
     }
 
     const content = fs.readFileSync(vttPath, "utf8");

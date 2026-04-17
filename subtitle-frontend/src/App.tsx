@@ -38,7 +38,9 @@ import CorrectionPrediction10Days from "./pages/CorrectionPrediction10Days";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ActivityParameters from "./pages/ActivityParameters";
-import CorrectionAssignment from "./pages/correctionAssignment";
+import CorrectionAssignment from "./pages/CorrectionAssignment";
+// import CorrectionAssignment from "./pages/correctionAssignment";
+import HomePage from "./pages/HomePage";
 
 const queryClient = new QueryClient();
 
@@ -61,7 +63,7 @@ const AppLayout = () => (
 const LoginRoute = () => {
   const { user, loading } = useAuth();
   if (loading) return <div>Loading...</div>;
-  return user ? <Navigate to="/" replace /> : <Login />;
+  return user ? <Navigate to="/dashboard" replace /> : <Login />;
 };
 
 const App = () => {
@@ -79,11 +81,13 @@ const App = () => {
                 element={<CorrectionAssignment />}
               />
               <Route path="/login" element={<LoginRoute />} />
+              {/* <Route path="/login" element={<Login />} /> */}
+              <Route path="/" element={<HomePage />} />
               {/* All routes inside are protected and use the AppLayout */}
               <Route element={<AppLayout />}>
                 {/* Routes for ANY authenticated user */}
                 <Route element={<ProtectedRoute />}>
-                  <Route path="/" element={<Dashboard />} />
+                  <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/TaskStatus" element={<TaskStatus />} />
                   <Route path="/help-support" element={<HelpSupport />} />
                 </Route>

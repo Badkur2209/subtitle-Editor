@@ -9,8 +9,14 @@ import { Sequelize } from "sequelize";
 // });
 // import { Sequelize } from "sequelize";
 
-const sequelize = new Sequelize("ayushcms", "ayushcms", "Tathastu@2020", {
-  host: "103.133.214.127",
+// const sequelize = new Sequelize("SUBTITLE_EDITOR", "postgres", "14All", {
+//   host: "localhost",
+//   dialect: "postgres",
+//   port: 5432,
+//   logging: false,
+// });
+const sequelize = new Sequelize("api", "postgres", "Hostinger@1920", {
+  host: "76.13.242.51",
   dialect: "postgres",
   port: 5432,
   logging: false,

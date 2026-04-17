@@ -1,6 +1,6 @@
 import express from "express";
 import Prediction10Days from "../models/Prediction10Days.js";
-
+import { Op } from "sequelize";
 const router = express.Router();
 
 // router.post("/tenday", async (req, res) => {
@@ -43,10 +43,21 @@ router.post("/tenday", async (req, res) => {
 });
 router.post("/assignPredictions10days", async (req, res) => {
   try {
-    const { userId, taskCount } = req.body;
+    const { userId, taskCount, targetLanguage } = req.body;
+    const sanitizedTargetLang = (targetLanguage || "").toString().trim();
 
-    if (!userId || !taskCount) {
-      return res.status(400).json({ error: "Missing userId or taskCount" });
+    if (!userId || !taskCount || !sanitizedTargetLang) {
+      return res
+        .status(400)
+        .json({ error: "Missing userId or taskCount or targetlang" });
+    }
+
+    // ✅ Validate language codes
+    const validLanguages = ["en", "hi", "gu", "mr", "te", "bn"];
+    if (!validLanguages.includes(sanitizedTargetLang)) {
+      return res.status(400).json({
+        error: `Invalid targetLanguage. Allowed: ${validLanguages.join(", ")}`,
+      });
     }
 
     // Fetch the user's username from the User table
@@ -58,23 +69,30 @@ router.post("/assignPredictions10days", async (req, res) => {
     }
 
     const username = user.username;
+    const statusField = `status_${sanitizedTargetLang}`;
 
     // Fetch unassigned prediction rows
     const predictions = await Prediction10Days.findAll({
-      where: { assigned_to: null }, // or assigned_to: '' depending on DB
+      [statusField]: {
+        [Op.or]: [null, "pending"],
+      },
       limit: parseInt(taskCount, 10),
     });
 
     if (predictions.length === 0) {
       return res
-        .status(400)
+        .status(404)
         .json({ error: "No unassigned prediction rows available" });
     }
 
     // Update the rows with the assigned username
     await Promise.all(
       predictions.map((prediction) =>
-        prediction.update({ assigned_to: username, status: "working" })
+        prediction.update({
+          assigned_to: username,
+          status: "working",
+          [statusField]: "assigned",
+        })
       )
     );
 
@@ -306,5 +324,4 @@ router.post("/savePrediction10days", async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
-
 export default router;

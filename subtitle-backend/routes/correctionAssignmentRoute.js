@@ -390,7 +390,7 @@ router.get("/getCorrectionPrediction10days", async (req, res) => {
         message: "Missing targetLanguage parameter",
       });
     }
-
+//add lang as we add 
     const validLanguages = ["en", "hi", "gu", "mr", "te", "bn"];
     if (!validLanguages.includes(targetLanguage)) {
       return res.status(400).json({

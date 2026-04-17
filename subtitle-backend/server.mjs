@@ -1,6 +1,6 @@
 import express from "express";
 import cors from "cors";
-import { testDbConnection } from "./db/index.js";
+import { testDbConnection ,sequelize} from "./db/index.js";
 import textbasedRoutes from "./routes/textBasedRoutes.js";
 import predictionDailyRoutes from "./routes/predictionDailyRoutes.js";
 import prediction10DaysRoutes from "./routes/prediction10DaysRoute.js";
@@ -20,12 +20,20 @@ import correctionActivitiesRoutes from "./routes/correctionAssignmentRoute.js";
 // import subtitleRoutes from "./routes/subtitleRoutes.js";
 import { STATUS, TRANSITIONS } from "./routes/activityStatus.js";
 
+import ActivityData from "./models/ActivityData.js";
+import Channel from "./models/Channel.js";
+import Prediction10Days from "./models/Prediction10Days.js";
+import PredictionDaily from "./models/predictionsData.js";
+
+
 const app = express();
 // const correctionRoute = require("./routes/correctionRoute.js");
 (async () => {
   try {
     await testDbConnection();
+      console.log("✅ Database synced");
 
+    await sequelize.sync({ alter: true });
     // Middleware
     app.use(cors());
     // app.use(express.json());
